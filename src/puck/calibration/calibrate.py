@@ -46,7 +46,7 @@ def get_projector() -> Monitor:
     if len(monitors) < 2:
         raise RuntimeError("No second monitor/projector found")
 
-    return monitors[0]
+    return monitors[1]
 
 
 def make_fullscreen_projector_window(

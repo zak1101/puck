@@ -171,9 +171,9 @@ def detect_paper_tags(
             bad_ids = [ids[i] for i in bad_indices]
             logger.warning(f"Invalid AprilTag Value(s): {bad_ids} detected")
             copy = cv.aruco.drawDetectedMarkers(frame, tags, ids)
-            cv.imwrite(
-                f"invalid_AprilTag_{datetime.now().isoformat()}.png", copy
-            )
+            # cv.imwrite(
+            #     f"invalid_AprilTag_{datetime.now().isoformat()}.png", copy
+            # )
 
         # Assemble required data in lists, filtering out any bad IDs
         ids_list = [
