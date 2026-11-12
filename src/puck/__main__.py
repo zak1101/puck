@@ -27,7 +27,7 @@ from .messages import *
 logger = logging.getLogger(__name__)
 DICT = cv.aruco.getPredefinedDictionary(cv.aruco.DICT_APRILTAG_16H5)
 APRIL_LIMIT = 4
-TICK_LENGTH = 16
+TICK_LENGTH = 33
 CANVAS_HEIGHT, CANVAS_WIDTH = 1080, 1920
 CAMERA_PERSPECTIVE_WINDOW_NAME = "Camera perspective"
 
@@ -161,7 +161,9 @@ def detect_paper_tags(
     """
     april_tag_detector = cv.aruco.ArucoDetector(dictionary=DICT)
     tags, ids, _ = april_tag_detector.detectMarkers(frame)
+    print(f"ids found by openCV:'{ids}'")
     if ids is None:
+        print("__main.py__: No tags found!")
         return []
     else:
         # Check for invalid/bad ids
@@ -170,7 +172,7 @@ def detect_paper_tags(
             # Save problematic frame
             bad_ids = [ids[i] for i in bad_indices]
             logger.warning(f"Invalid AprilTag Value(s): {bad_ids} detected")
-            copy = cv.aruco.drawDetectedMarkers(frame, tags, ids)
+            # copy = cv.aruco.drawDetectedMarkers(frame, tags, ids)
             # cv.imwrite(
             #     f"invalid_AprilTag_{datetime.now().isoformat()}.png", copy
             # )
@@ -264,15 +266,17 @@ def create_and_update_actors(
     module_name = "puck.programs." + program_lookup[program_encoding]
     module = importlib.import_module(module_name)
 
+    # Start a new actor if this program was not already running.
     if not (t := encoding_to_actor.get(str(program_encoding))):
+        print("__main__.py: Starting a new actor & sending drawing queue.")
         # This program is not yet running
         t = Actor(target=module.run)
         encoding_to_actor[str(program_encoding)] = t
         t.start()
         # TODO: pass as environment on construction instead
         t.send(DrawingQueueReferenceMessage(drawing_queue))
-
     t.send(PaperLocationMessage(current_coords))
+    print("__main.py__: sent PaperLocationMessage.")
 
 
 def draw(drawing_queue: Queue[Message], canvas: Canvas) -> None:
@@ -315,6 +319,7 @@ def update(
 ) -> None:
     """Updates the system with event using visual input from the camera."""
     logger.debug("Called the Update Function")
+    print("__main.py__: Running update()")
 
     # Get a frame
     _, frame = cam.read()
@@ -323,6 +328,7 @@ def update(
 
     # Recognise and execute papers
     for coords, tags in detect_paper_tags(frame, homography_matrix):
+        print(f"__main.py__>update(): found actors")
         program_encoding = tags_to_paper_encoding(tags)
         if program_encoding:
             logger.debug(f"Saw program encoding, {program_encoding}")
