@@ -1,3 +1,6 @@
+# This program attempts to move the paper map incrementally along +ve x looping
+#  back to the left of the screen when touching the og paper position.
+
 import logging
 
 # Relative import of the Actor class.
@@ -11,6 +14,7 @@ from ..messages import (
     CanvasIdMessage,
     UpdatePolygonMessage,
 )
+import copy
 
 # Every file has a logger.
 logger = logging.getLogger(__name__)
@@ -48,10 +52,13 @@ def run(self: Actor[Message]) -> None:
             case KillMessage():
                 break
             case PaperLocationMessage(paper_location): # Updates from the main loop containing the current location of the paper.
-                if moving_block is None: # (i.e. if the paper has not yet been drawn by Tkinter...)
-                    og_paper_loc = paper_location
-                    curr_block_loc = og_paper_loc
-                    max_x_pos = og_paper_loc.points[0].x
+                if moving_block is None: # (i.e. checks if the paper has not yet been drawn by Tkinter...)
+                    curr_block_loc = paper_location
+                    # og_paper_points = copy.deepcopy(paper_location.points)
+                    # Store the largest x value of the og paper.
+                    max_x_pos = paper_location.points[0].x
+                    for i in range(1, len(paper_location.points)):
+                        max_x_pos = max(max_x_pos, paper_location.points[i].x)
                     if sent_draw_request == False:
                         # Add a message to the drawing queue to draw a polygon with the paper's dimensions.
                         drawing_queue.put(
@@ -60,9 +67,26 @@ def run(self: Actor[Message]) -> None:
                         sent_draw_request = True
                 else: # Handle's updates (i.e. redraws) of the shape to move it back and forth.
                     assert sent_draw_request
+                    print(curr_block_loc.points)
+                    # print(og_paper_points)
+                    # for i in range(len(curr_block_loc.points)):
+                        # curr_block_loc.points[i].x = (curr_block_loc.points[i].x + move_speed) % og_paper_points[i].x
+                    boundary_reached = False
                     for new_pos_point in curr_block_loc.points:
+                        if boundary_reached:
+                            break
+
                         new_pos_point.x = new_pos_point.x + move_speed
-                        # new_pos_point.x = (new_pos_point.x + move_speed) % max_x_pos
+
+                        if new_pos_point.x > max_x_pos:
+                            boundary_reached = True
+
+                    # Render the moving block just off the left side of the screen.
+                    if boundary_reached:
+                        for new_pos_point in curr_block_loc.points:
+                            new_pos_point.x = new_pos_point.x - max_x_pos
+
+                    #     new_pos_point.x = (new_pos_point.x + move_speed) % max_x_pos
                     #     if new_pos_point.x <= move_speed:
                     #         curr_block_loc = og_paper_loc
                     #         break
