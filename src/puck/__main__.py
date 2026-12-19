@@ -288,7 +288,7 @@ def draw(drawing_queue: Queue[Message], canvas: Canvas) -> None:
         assert issubclass(type(message), DrawingQueueMessage)
 
         match message:
-            case AddPolygonMessage(sender, shape):
+            case AddPolygonMessage(sender, shape, shape_name):
                 fill = "white"
                 outline = "blue"
                 width = 2
@@ -298,7 +298,7 @@ def draw(drawing_queue: Queue[Message], canvas: Canvas) -> None:
                     outline=outline,
                     width=width,
                 )
-                sender.send(CanvasIdMessage(canvas_id))
+                sender.send(CanvasIdMessage(canvas_id, shape_name))
             case UpdatePolygonMessage(_, shape_id, shape):
                 canvas.coords(shape_id, shape.flat_unwrap())
             case _:
@@ -319,7 +319,7 @@ def update(
 ) -> None:
     """Updates the system with event using visual input from the camera."""
     logger.debug("Called the Update Function")
-    print("__main.py__: Running update()")
+    # print("__main.py__: Running update()")
 
     # Get a frame
     _, frame = cam.read()

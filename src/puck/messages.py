@@ -30,6 +30,7 @@ class PaperLocationMessage(Message):
 @dataclass
 class AddPolygonMessage(DrawingQueueMessage):
     shape: Polygon
+    name: str
 
 
 @dataclass
@@ -41,6 +42,7 @@ class UpdatePolygonMessage(DrawingQueueMessage):
 @dataclass
 class CanvasIdMessage(Message):
     canvas_id: int
+    name: str
 
 
 @dataclass
