@@ -33,6 +33,7 @@ class Point:
 @dataclass
 class Polygon:
     points: list[Point]
+    centre: Point | None = None
     colour: str = "#ffffff"
     border_width: int = 2
     border_colour: str | None = None
@@ -60,14 +61,14 @@ class Polygon:
         return list(sum(self.unwrap(), ()))
 
     # Affine transformation helpers
-    def translate(self, x_diff: int, y_diff: int):
+    def translate(self, velocity: tuple[int, int]):
+        if self.centre != None:
+            self.centre.x += velocity[0]
+            self.centre.y += velocity[1]
+
         for point in self.points:
-            point.x += x_diff
-            point.y += y_diff
-
-
-    # Check if a collition with the given ray took, returning the reflected velocity.
-    # def collide_with(self, ray_start, ray_end) -> tuple | None:
+            point.x += velocity[0]
+            point.y += velocity[1]
 
 
     @classmethod
