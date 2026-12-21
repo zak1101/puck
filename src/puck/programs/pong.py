@@ -1,4 +1,5 @@
 import logging
+from random import randint
 
 # Relative import of the Actor class.
 from ..actor import Actor
@@ -22,17 +23,28 @@ logger = logging.getLogger(__name__)
 # !!!!!
 CANVAS_HEIGHT, CANVAS_WIDTH = 1080, 1920
 WALL_WIDTH = 30
+BALL_WIDTH = 24
 
-init_left_wall = Polygon([Point(0,0), Point(CANVAS_WIDTH, 0), Point(CANVAS_WIDTH, WALL_WIDTH), Point(0, WALL_WIDTH)])
-init_right_wall = Polygon([Point(0, CANVAS_HEIGHT - WALL_WIDTH), Point(1920, CANVAS_HEIGHT - WALL_WIDTH), Point(1920, CANVAS_HEIGHT), Point(0, CANVAS_HEIGHT)])
-init_top_wall = Polygon([Point(CANVAS_WIDTH - WALL_WIDTH, 0), Point(CANVAS_WIDTH, 0), Point(CANVAS_WIDTH, CANVAS_HEIGHT), Point(CANVAS_WIDTH - WALL_WIDTH, CANVAS_HEIGHT)])
+init_top_wall = Polygon([Point(0,0), Point(CANVAS_WIDTH, 0), Point(CANVAS_WIDTH, WALL_WIDTH), Point(0, WALL_WIDTH)])
+init_bottom_wall = Polygon([Point(0, CANVAS_HEIGHT - WALL_WIDTH), Point(1920, CANVAS_HEIGHT - WALL_WIDTH), Point(1920, CANVAS_HEIGHT), Point(0, CANVAS_HEIGHT)])
+init_right_wall = Polygon([Point(CANVAS_WIDTH - WALL_WIDTH, 0), Point(CANVAS_WIDTH, 0), Point(CANVAS_WIDTH, CANVAS_HEIGHT), Point(CANVAS_WIDTH - WALL_WIDTH, CANVAS_HEIGHT)])
+
+# (x,y) for the center of the ball.
+init_ball_x = randint(0, CANVAS_WIDTH - (BALL_WIDTH + WALL_WIDTH))
+init_ball_y = randint(0, CANVAS_HEIGHT - (BALL_WIDTH + WALL_WIDTH))
+init_ball = Polygon([
+    Point(init_ball_x - BALL_WIDTH/2, init_ball_y - BALL_WIDTH/2),
+    Point(init_ball_x + BALL_WIDTH/2, init_ball_y - BALL_WIDTH/2),
+    Point(init_ball_x + BALL_WIDTH/2, init_ball_y + BALL_WIDTH/2),
+    Point(init_ball_x - BALL_WIDTH/2, init_ball_y + BALL_WIDTH/2),
+    ])
 
 initial_assets = {
-    "left_wall" : init_left_wall,
+    "top_wall" : init_top_wall,
+    "bottom_wall" : init_bottom_wall,
     "right_wall" : init_right_wall,
-    "top_wall" : init_top_wall
     # "padel" : [],
-    # "ball" : []
+    "ball" : init_ball
 }
 
 
@@ -64,22 +76,20 @@ def run(self: Actor[Message]) -> None:
             case KillMessage():
                 break
             case PaperLocationMessage(paper_location): # Updates from the main loop containing the current location of the paper.
-                if len(assets) == 0: # (i.e. checks if the scene has not yet been drawn by Tkinter...)
+                if not sent_draw_request: # (i.e. checks if the scene has not yet been drawn by Tkinter...)
                     # Add a message to the drawing queue to setup the scene.
-                    if not sent_draw_request:
-                        for key in initial_assets.keys():
-                            drawing_queue.put(
-                                AddPolygonMessage(self, initial_assets[key], key)
-                            )
-                        sent_draw_request = True
+                    for key in initial_assets.keys():
+                        drawing_queue.put(
+                            AddPolygonMessage(self, initial_assets[key], key)
+                        )
+                    sent_draw_request = True
                 else: # Handle's updates (i.e. redraws) of shapes.
-                    if sent_draw_request:
-                        pass # currently not updating the scene.
-                        # drawing_queue.put(
-                        #     UpdatePolygonMessage(
-                        #         self, moving_block, curr_block_loc
-                        #     )
-                        # )
+                    pass # currently not updating the scene.
+                    # drawing_queue.put(
+                    #     UpdatePolygonMessage(
+                    #         self, moving_block, curr_block_loc
+                    #     )
+                    # )
             case CanvasIdMessage(canvas_id, canvas_name): # This message should only be sent once when a shape is first drawn by Tkinter.
                 # Add the newly created object to our 'assets' dictionary.
                 assets[canvas_name] = canvas_id
