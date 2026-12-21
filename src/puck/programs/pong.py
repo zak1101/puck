@@ -31,17 +31,20 @@ init_top_wall = Polygon([
     Point(0,0),
     Point(CANVAS_WIDTH, 0),
     Point(CANVAS_WIDTH, WALL_WIDTH),
-    Point(0, WALL_WIDTH)], WALL_COLOUR)
+    Point(0, WALL_WIDTH)],
+    WALL_COLOUR, order_points=True)
 init_bottom_wall = Polygon([
     Point(0, CANVAS_HEIGHT - WALL_WIDTH),
     Point(1920, CANVAS_HEIGHT - WALL_WIDTH),
     Point(1920, CANVAS_HEIGHT),
-    Point(0, CANVAS_HEIGHT)], WALL_COLOUR)
+    Point(0, CANVAS_HEIGHT)],
+    WALL_COLOUR, order_points=True)
 init_right_wall = Polygon([
     Point(CANVAS_WIDTH - WALL_WIDTH, 0),
     Point(CANVAS_WIDTH, 0),
     Point(CANVAS_WIDTH, CANVAS_HEIGHT),
-    Point(CANVAS_WIDTH - WALL_WIDTH, CANVAS_HEIGHT)], WALL_COLOUR)
+    Point(CANVAS_WIDTH - WALL_WIDTH, CANVAS_HEIGHT)],
+    WALL_COLOUR, order_points=True)
 
 # (x,y) for the center of the ball.
 init_ball_x = randint(0, CANVAS_WIDTH - (BALL_WIDTH + WALL_WIDTH))
@@ -51,7 +54,8 @@ init_ball = Polygon([
     Point(init_ball_x + BALL_WIDTH/2, init_ball_y - BALL_WIDTH/2),
     Point(init_ball_x + BALL_WIDTH/2, init_ball_y + BALL_WIDTH/2),
     Point(init_ball_x - BALL_WIDTH/2, init_ball_y + BALL_WIDTH/2),
-    ], "#00ffff")
+    ],
+    "#00ffff", order_points=True)
 
 initial_assets = {
     "top_wall" : init_top_wall,

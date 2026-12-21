@@ -36,8 +36,13 @@ class Polygon:
     colour: str = "#ffffff"
     border_width: int = 2
     border_colour: str | None = None
+    order_points: bool = False
 
     def __post_init__(self) -> None:
+        if self.order_points:
+            # Order the points of the polygon to enable collision detection.
+            self.points = ordered_rectangle(self, self.points[0])[0]
+
         if self.border_colour == None:
             self.border_colour = self.colour
 
@@ -55,10 +60,15 @@ class Polygon:
         return list(sum(self.unwrap(), ()))
 
     # Affine transformation helpers
-    def translate(self, x_diff, y_diff):
+    def translate(self, x_diff: int, y_diff: int):
         for point in self.points:
             point.x += x_diff
             point.y += y_diff
+
+
+    # Check if a collition with the given ray took, returning the reflected velocity.
+    # def collide_with(self, ray_start, ray_end) -> tuple | None:
+
 
     @classmethod
     def from_array(cls, array: np.ndarray) -> Polygon:

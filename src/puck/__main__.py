@@ -125,7 +125,6 @@ def average_pt(tag: Polygon) -> Point:
 def transform_point(point: Point, homography_matrix: np.ndarray) -> Point:
     """Transforms point from a detected point to a point in projection space."""
     assert homography_matrix.shape == (3, 3)
-
     arr = np.array([[[point.x, point.y]]], dtype=np.float32)
     assert arr.shape == (1, 1, 2)
 
@@ -163,7 +162,6 @@ def detect_paper_tags(
     tags, ids, _ = april_tag_detector.detectMarkers(frame)
     print(f"ids found by openCV:'{ids}'")
     if ids is None:
-        print("__main.py__: No tags found!")
         return []
     else:
         # Check for invalid/bad ids
