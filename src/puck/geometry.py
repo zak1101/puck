@@ -33,6 +33,13 @@ class Point:
 @dataclass
 class Polygon:
     points: list[Point]
+    colour: str = "#ffffff"
+    border_width: int = 2
+    border_colour: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.border_colour == None:
+            self.border_colour = self.colour
 
     def __getitem__(self, key: int) -> Point:
         return self.points[key]
@@ -46,6 +53,12 @@ class Polygon:
     def flat_unwrap(self) -> list[int]:
         """Returns all points as a list of the form [x1, y1, x2, y2, ...]"""
         return list(sum(self.unwrap(), ()))
+
+    # Affine transformation helpers
+    def translate(self, x_diff, y_diff):
+        for point in self.points:
+            point.x += x_diff
+            point.y += y_diff
 
     @classmethod
     def from_array(cls, array: np.ndarray) -> Polygon:

@@ -289,14 +289,14 @@ def draw(drawing_queue: Queue[Message], canvas: Canvas) -> None:
 
         match message:
             case AddPolygonMessage(sender, shape, shape_name):
-                fill = "white"
-                outline = "blue"
-                width = 2
+                fill = shape.colour
+                outline = shape.border_colour
+                width = shape.border_width
                 canvas_id = canvas.create_polygon(
                     shape.unwrap(),
                     fill=fill,
                     outline=outline,
-                    width=width,
+                    width=width
                 )
                 sender.send(CanvasIdMessage(canvas_id, shape_name))
             case UpdatePolygonMessage(_, shape_id, shape):
